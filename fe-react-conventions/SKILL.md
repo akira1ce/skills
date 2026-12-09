@@ -1,6 +1,6 @@
 ---
-name: react-development
-description: Use when building, refactoring, or reviewing React pages, components, or hooks, especially when deciding state ownership, controlled props, effects, or module boundaries.
+name: fe-react-conventions
+description: Use when building, refactoring, or reviewing React pages, components, or hooks, especially when deciding module boundaries, API data flow, state ownership, controlled props, or effects.
 ---
 
 # React 开发规范
@@ -10,8 +10,16 @@ description: Use when building, refactoring, or reviewing React pages, component
 ## 模块与命名
 
 - 按功能组织模块，将相关组件、数据契约和逻辑放在同一边界内。跨模块通过明确的接口协作；确认能独立复用再提到公共目录。
-- 按需分文件：`constant.ts` 放常量和默认值，`types.ts` 放类型，`util.ts` 放纯转换和校验，`service.ts` 放流程编排和数据访问，`controller.ts` 适配入口。入口文件已承担适配职责时，不再包一层。
+- 按需分文件。`constant.ts` 放常量和默认值，`types.ts` 放类型，`util.ts` 放纯转换和校验。
 - 新增文件和目录用 `kebab-case`；组件和类型用 `PascalCase`，函数和变量用 `camelCase`。命名短而明确。列表遍历保留 `item`，通过 `item.x` 取值，不在 `map` 参数里展开一长串字段。
+- 普通模块优先使用具名导入和导出。框架入口和第三方库遵循各自的约定。
+
+## 页面分层与数据流
+
+- `api.ts` 对应现有后端接口，封装请求和响应契约。沿用项目已有的查询和分页工具。
+- 请求聚合或编排形成独立职责时，放到前端 `service.ts`。彼此独立且共同产出一个结果的请求可用 `Promise.all`。存在数据依赖时，把前一步的结果传给后续请求。
+- 响应需要校验或转换成 View 所需的数据结构时，复用已有的适配位置。需要独立处理时再放到 `controller.ts`。
+- View 负责筛选、分页、交互和展示计算。用 state 或 URL 管理驱动查询的参数，并将参数传给查询。按数据是否需要一起加载、报错和重试来划分查询和组件边界。
 
 ## 组件契约
 
@@ -23,7 +31,7 @@ description: Use when building, refactoring, or reviewing React pages, component
 
 - 直接读已有的 Props、URL 或缓存。能从现有输入算出的值在渲染时计算，不复制到 `state`，不用 Effect 同步副本。只有独立生命周期（如可取消的编辑草稿）才另存一份。
 - 独立变化且影响界面的值用 `state`；跨渲染保留但不驱动界面的值用 `ref`，例如需要在别的事件回调里清理的定时器 ID；只在当前执行中使用的值用普通变量。
-- 同一数据由一个地方维护：先组件内，再最近的共同父级。Props 传递确实成为负担时再用 Context，有独立订阅等明确需求再评估 Store。
+- 同一数据由一个地方维护：先组件内，再最近的共同父级。Props 传递确实成为负担时再用 Context，有独立订阅等明确需求再评估 Store。选择 Zustand 时可参考 `fe-zustand`。
 - 互斥阶段用能表达有效组合的 `status`，不堆会冲突的布尔值；也不为减少 `state` 个数硬合并无关数据。只缓存刷新后需要恢复的值，不用高频更新连带重写无关数据。
 
 ## 渲染与副作用
