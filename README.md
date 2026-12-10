@@ -7,7 +7,7 @@
 | 技能 | 适用场景 |
 | --- | --- |
 | [fe-react-conventions](./fe-react-conventions/SKILL.md) | React 页面分层、API 数据流、组件接口、状态和副作用。 |
-| [fe-component-state-ownership](./fe-component-state-ownership/SKILL.md) | 确定显隐、当前记录和草稿等状态的归属，设计 `handleOpen` 和 `onClose` 接口。 |
+| [fe-uncontrolled-modal](./fe-uncontrolled-modal/SKILL.md) | 非受控弹窗：`open` 和本轮 context 留在组件内，调用方用 `xxxModalRef.current?.handleOpen(context)` 打开。 |
 | [fe-zustand](./fe-zustand/SKILL.md) | Zustand v5 的外置 action、Immer 更新、selector 和 `useShallow`。 |
 | [fe-tailwindcss](./fe-tailwindcss/SKILL.md) | Tailwind CSS v4 的全局样式入口、语义主题变量、明暗主题和工具类。 |
 
